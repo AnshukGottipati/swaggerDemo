@@ -1,0 +1,182 @@
+openapi: 3.0.3
+info:
+  title: Sample Food API
+  version: 1.0.0
+servers:
+  - url: http://143.198.8.181:3000
+
+paths:
+  /snacks:
+    get:
+      summary: List snacks
+      tags: [Snacks]
+      responses:
+        '200':
+          description: Array of snacks
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Snack'
+    post:
+      summary: Create a snack
+      tags: [Snacks]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SnackCreate'
+            examples:
+              createExample:
+                value: { itemId: "42", name: "postedSnack" }
+      responses:
+        '201':
+          description: Created snack
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Snack'
+
+  /snacks/{id}:
+    put:
+      summary: Update a snack name
+      tags: [Snacks]
+      parameters:
+        - $ref: '#/components/parameters/SnackId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SnackUpdate'
+            examples:
+              updateExample:
+                value: { name: "updatedSnack" }
+      responses:
+        '200':
+          description: Updated snack
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Snack'
+        '404':
+          description: Snack not found
+    delete:
+      summary: Delete a snack
+      tags: [Snacks]
+      parameters:
+        - $ref: '#/components/parameters/SnackId'
+      responses:
+        '204':
+          description: Deleted
+        '404':
+          description: Snack not found
+    patch:
+      summary: Partially or fully update a snack
+      tags: [Snacks]
+      parameters:
+        - $ref: '#/components/parameters/SnackId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SnackPatch'
+            examples:
+              rename:
+                value: { name: "onlyupdatename" }
+              changeId:
+                value: { itemId: "42" }
+              both:
+                value: { itemId: "42", name: "bothValuesUpdated" }
+      responses:
+        '200':
+          description: Updated snack
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Snack'
+        '400':
+          description: No updatable fields provided
+        '404':
+          description: Snack not found
+
+  /restaurants:
+    get:
+      summary: List restaurants in London
+      tags: [Restaurants]
+      responses:
+        '200':
+          description: Array of restaurants
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Restaurant'
+
+  /drinks:
+    get:
+      summary: List drinks
+      tags: [Drinks]
+      responses:
+        '200':
+          description: Array of drinks
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Drink'
+
+components:
+  parameters:
+    SnackId:
+      name: id
+      in: path
+      required: true
+      schema: { type: string }
+      description: Snack ITEM_ID
+
+  schemas:
+    Snack:
+      type: object
+      properties:
+        itemId: { type: string, example: "42" }
+        name:   { type: string, example: "exampleSnack" }
+    SnackCreate:
+      type: object
+      required: [itemId, name]
+      properties:
+        itemId: { type: string, example: "42" }
+        name:   { type: string, example: "exampleSnack" }
+    SnackUpdate:
+      type: object
+      required: [name]
+      properties:
+        name: { type: string, example: "exampleSnack" }
+
+    Restaurant:
+      type: object
+      properties:
+        companyId: { type: integer, example: 20 }
+        name:      { type: string, example: "mcdonalds" }
+        city:      { type: string, example: "charlote" }
+
+    Drink:
+      type: object
+      properties:
+        itemCode: { type: string, example: "I004" }
+        name:     { type: string, example: "half-n-half" }
+
+    SnackPatch:
+      type: object
+      additionalProperties: false
+      properties:
+        itemId: { type: string, example: "202" }
+        name:   { type: string, example: "Salted Chips" }
+      description: >
+        This updates a part or the whole of an object in the db
+
